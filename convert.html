@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><title>Convert</title></head>
 <body style="font-family:sans-serif;text-align:center;padding:40px">
 <h2>GLB to USDZ - Carameluxe</h2>
-<p id="status">Loading model.glb...</p>
+<p id="status">Loading...</p>
 <button id="btn" style="padding:12px 24px;font-size:16px">Export USDZ</button>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
@@ -11,30 +11,32 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
 const status = document.getElementById('status');
+const draco = new DRACOLoader();
+draco.setDecoderPath('https://unpkg.com/three@0.160.0/examples/jsm/libs/draco/');
+const loader = new GLTFLoader();
+loader.setDRACOLoader(draco);
 let scene;
 try {
-  const gltf = await new GLTFLoader().loadAsync('carameluxe.glb');
+  const gltf = await loader.loadAsync('carameluxe.glb');
   scene = gltf.scene;
   status.textContent = 'Model loaded! Tekan Export USDZ';
 } catch(e) {
-  status.textContent = 'ERROR load model.glb: ' + e.message;
+  status.textContent = 'ERROR: ' + e.message;
 }
 document.getElementById('btn').onclick = async () => {
-  if(!scene){ status.textContent='Model belum load'; return; }
+  if(!scene) return;
   status.textContent = 'Converting... tunggu...';
   try {
     const usdz = await new USDZExporter().parse(scene);
-    const blob = new Blob([usdz], {type:'model/vnd.usdz+zip'});
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = URL.createObjectURL(new Blob([usdz], {type:'model/vnd.usdz+zip'}));
     a.download = 'carameluxe.usdz';
     a.click();
-    status.textContent = 'DONE! Check Downloads folder';
-  } catch(e) {
-    status.textContent = 'ERROR export: ' + e.message;
-  }
+    status.textContent = 'DONE! Check Downloads';
+  } catch(e) { status.textContent = 'ERROR export: ' + e.message; }
 };
 </script>
 </body>
