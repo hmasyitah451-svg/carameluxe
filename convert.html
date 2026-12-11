@@ -1,30 +1,40 @@
 <!DOCTYPE html>
 <html>
-<body>
-<h3>GLB to USDZ - Carameluxe</h3>
-<button id="btn">Export USDZ</button>
+<head><meta charset="utf-8"><title>Convert</title></head>
+<body style="font-family:sans-serif;text-align:center;padding:40px">
+<h2>GLB to USDZ - Carameluxe</h2>
+<p id="status">Loading model.glb...</p>
+<button id="btn" style="padding:12px 24px;font-size:16px">Export USDZ</button>
 <script type="importmap">
-{"imports":{
-"three":"https://unpkg.com/three@0.160.0/build/three.module.js",
-"three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"
-}}
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
-
+const status = document.getElementById('status');
+let scene;
+try {
+  const gltf = await new GLTFLoader().loadAsync('model.glb');
+  scene = gltf.scene;
+  status.textContent = 'Model loaded! Tekan Export USDZ';
+} catch(e) {
+  status.textContent = 'ERROR load model.glb: ' + e.message;
+}
 document.getElementById('btn').onclick = async () => {
-  const loader = new GLTFLoader();
-  const gltf = await loader.loadAsync('carameluxe-v1 (2).glb');
-  const exporter = new USDZExporter();
-  const array = await exporter.parse(gltf.scene);
-  const blob = new Blob([array], {type:'model/vnd.usdz+zip'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'carameluxe.usdz';
-  a.click();
-  alert('USDZ dah download!');
+  if(!scene){ status.textContent='Model belum load'; return; }
+  status.textContent = 'Converting... tunggu...';
+  try {
+    const usdz = await new USDZExporter().parse(scene);
+    const blob = new Blob([usdz], {type:'model/vnd.usdz+zip'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'carameluxe.usdz';
+    a.click();
+    status.textContent = 'DONE! Check Downloads folder';
+  } catch(e) {
+    status.textContent = 'ERROR export: ' + e.message;
+  }
 };
 </script>
 </body>
