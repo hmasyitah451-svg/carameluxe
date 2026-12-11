@@ -2,23 +2,60 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carameluxe AR</title>
+<title>Carameluxe - Scan & Taste</title>
+<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 <style>
-body{font-family:Arial;text-align:center;background:#fff8f0;margin:0;padding:30px 15px}
-h1{color:#b5651d;font-size:32px;margin-bottom:5px}
-p{color:#666}
-.btn{display:inline-block;background:#e67e22;color:white;padding:18px 35px;border-radius:30px;text-decoration:none;font-weight:bold;font-size:18px;margin-top:20px}
-img{width:90%;max-width:350px;border-radius:20px;margin-top:20px}
-small{color:#999;display:block;margin-top:20px}
+body{margin:0;font-family:Georgia,serif;background:#fdf3e7;color:#4a2c14;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;padding:15px 20px}
+.logo{font-size:22px;font-weight:bold}
+.logo span{color:#c08a2d}
+.ar-btn{background:#4a2c14;color:white;border:none;padding:10px 18px;border-radius:20px;font-size:14px;cursor:pointer}
+model-viewer{width:100%;height:420px;background:#fdf3e7}
+.hint{color:#999;font-size:14px;margin:5px}
+.label{letter-spacing:3px;color:#999;font-size:12px;margin-top:20px}
+.btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px}
+.btns button{padding:10px 20px;border-radius:25px;border:1px solid #ddd;background:white;font-size:15px;cursor:pointer}
+.btns button.active,.dark{background:#4a2c14!important;color:white!important;border-color:#4a2c14}
+.controls{display:flex;justify-content:center;gap:10px;margin:10px 0 25px}
+.controls button{padding:10px 20px;border-radius:25px;border:1px solid #ddd;background:white;cursor:pointer}
+.bottom{background:#4a2c14;color:#e8c88a;padding:25px;text-align:left}
+.bottom h2{color:#e8c88a;margin:0;font-size:14px;letter-spacing:3px}
+.bottom h1{color:white;font-size:28px;margin:8px 0}
+.bottom p{color:#d9c2a3;line-height:1.6}
 </style>
 </head>
 <body>
-<h1>🥤 CARAMELUXE</h1>
-<p>Tap button bawah ni untuk tengok botol dalam AR</p>
-<a rel="ar" class="btn" href="https://github.com/hmasyitah451-svg/carameluxe/releases/download/v1.0/carameluxe.1.usdz">VIEW IN AR 📱</a>
-<br>
-<img src="https://via.placeholder.com/350x500?text=Carameluxe">
-<br>
-<small>Buka dalam Safari iPhone untuk AR</small>
+<div class="top">
+<div class="logo">Scan <span>&</span> Taste</div>
+<button class="ar-btn" onclick="document.querySelector('model-viewer').activateAR()">📦 View on your table</button>
+</div>
+<model-viewer id="mv" src="model.glb" ios-src="https://github.com/hmasyitah451-svg/carameluxe/releases/download/v1.0/carameluxe.1.usdz" ar ar-modes="quick-look webxr scene-viewer" camera-controls auto-rotate camera-orbit="0deg 75deg 2.5m" alt="Carameluxe"></model-viewer>
+<div class="hint">Drag to rotate · Pinch to zoom</div>
+<div class="label">VIEW</div>
+<div class="btns">
+<button onclick="setView('0deg 75deg 2.5m',this)" class="active">Front</button>
+<button onclick="setView('90deg 75deg 2.5m',this)">Side</button>
+<button onclick="setView('0deg 0deg 2.5m',this)">Top</button>
+<button onclick="setView('0deg 75deg 1.2m',this)">Close-up</button>
+</div>
+<div class="label">CONTROLS</div>
+<div class="controls">
+<button class="dark" onclick="toggleRotate(this)">Auto rotate</button>
+<button onclick="resetView()">Reset</button>
+<button onclick="zoom(0.8)">+</button>
+<button onclick="zoom(1.2)">−</button>
+</div>
+<div class="bottom">
+<h2>DESSERT</h2>
+<h1>Carameluxe</h1>
+<p>Scan, taste & experience Carameluxe in Augmented Reality. Tap "View on your table" to place it on your table.</p>
+</div>
+<script>
+const mv=document.getElementById('mv');
+function setView(orbit,btn){mv.cameraOrbit=orbit;document.querySelectorAll('.btns button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function toggleRotate(btn){mv.autoRotate=!mv.autoRotate;}
+function resetView(){mv.cameraOrbit='0deg 75deg 2.5m';mv.cameraTarget='0m 0m 0m';}
+function zoom(f){let o=mv.cameraOrbit.split(' ');let r=parseFloat(o[2])*f;mv.cameraOrbit=o[0]+' '+o[1]+' '+r+'m';}
+</script>
 </body>
 </html>
