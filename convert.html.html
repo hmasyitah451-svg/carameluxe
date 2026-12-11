@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h3>GLB to USDZ - Carameluxe</h3>
+<button id="btn">Export USDZ</button>
+<script type="importmap">
+{"imports":{
+"three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+"three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
+
+document.getElementById('btn').onclick = async () => {
+  const loader = new GLTFLoader();
+  const gltf = await loader.loadAsync('carameluxe-v1 (2).glb');
+  const exporter = new USDZExporter();
+  const array = await exporter.parse(gltf.scene);
+  const blob = new Blob([array], {type:'model/vnd.usdz+zip'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'carameluxe.usdz';
+  a.click();
+  alert('USDZ dah download!');
+};
+</script>
+</body>
+</html>
