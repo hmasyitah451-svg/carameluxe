@@ -15,7 +15,7 @@ import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
 const status = document.getElementById('status');
 let scene;
 try {
-  const gltf = await new GLTFLoader().loadAsync('model.glb');
+  const gltf = await new GLTFLoader().loadAsync('carameluxe.glb');
   scene = gltf.scene;
   status.textContent = 'Model loaded! Tekan Export USDZ';
 } catch(e) {
